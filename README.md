@@ -34,6 +34,7 @@ Available variables are listed below, along with default values (see `defaults/m
 
 The port through which you'd like SSH to be accessible. The default is port 22, but if you're operating a server on the open internet, and have no firewall blocking access to port 22, you'll quickly find that thousands of login attempts per day are not uncommon. You can change the port to a nonstandard port (e.g. 2849) if you want to avoid these thousands of automated penetration attempts.
 
+    security_ssh_pubkey_authentication: "yes"
     security_ssh_password_authentication: "no"
     security_ssh_permit_root_login: "no"
     security_ssh_usedns: "no"
@@ -42,7 +43,7 @@ The port through which you'd like SSH to be accessible. The default is port 22, 
     security_ssh_gss_api_authentication: "no"
     security_ssh_x11_forwarding: "no"
 
-Security settings for SSH authentication. It's best to leave these set to `"no"`, but there are times (especially during initial server configuration or when you don't have key-based authentication in place) when one or all may be safely set to `'yes'`. **NOTE: It is _very_ important that you quote the 'yes' or 'no' values. Failure to do so may lock you out of your server.**
+Keep public-key authentication enabled and quote the `"yes"` and `"no"` values. Verify that a working key is installed before disabling password access.
 
     security_ssh_allowed_users: []
     # - alice
@@ -72,7 +73,7 @@ A list of users who should be added to the sudoers file so they can run any comm
 
     security_autoupdate_enabled: true
 
-Whether to install/enable `yum-cron` (RedHat-based systems) or `unattended-upgrades` (Debian-based systems). System restarts will not happen automatically in any case, and automatic upgrades are no excuse for sloppy patch and package management, but automatic updates can be helpful as yet another security measure.
+Whether to install/enable `yum-cron` or `dnf-automatic` (RedHat-based systems) or `unattended-upgrades` (Debian-based systems). System restarts will not happen automatically in any case, and automatic upgrades are no excuse for sloppy patch and package management, but automatic updates can be helpful as yet another security measure.
 
     security_autoupdate_blacklist: []
 
@@ -129,3 +130,31 @@ MIT (Expat) / BSD
 ## Author Information
 
 This role was created in 2014 by [Jeff Geerling](https://www.jeffgeerling.com/), author of [Ansible for DevOps](https://www.ansiblefordevops.com/).
+
+## Apply only SSH authentication settings
+
+On Debian or Ubuntu, use this entry point when the machine already has
+working public-key access. Keep a second session open until a fresh login
+succeeds.
+
+```yaml
+- name: Apply SSH authentication settings
+  become: true
+  ansible.builtin.import_role:
+    name: ansible-role-security
+    tasks_from: ssh_auth
+    vars_from: Debian
+```
+
+Use the installed role name and the matching OS family from `vars/`.
+The full role uses the same task. It validates the candidate configuration
+with `sshd -t` and backs up the old file before replacing it. The managed
+block precedes includes and global defaults. Review existing `Match`
+rules for account-specific overrides.
+
+The standalone task leaves ports, user allowlists, sudoers, package
+updates and Fail2Ban alone. Set `security_ssh_permit_root_login` to
+`"prohibit-password"` on hosts that require root key login. The existing
+`security_ssh_challenge_response_auth` variable controls
+`KbdInteractiveAuthentication` and `ChallengeResponseAuthentication`. Older
+OpenSSH releases treat them as separate settings.
