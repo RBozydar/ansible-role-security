@@ -1,0 +1,15 @@
+---
+# OpenSSH uses the first global value, including settings read from Include files.
+- name: Set SSH authentication policy before distribution defaults.
+  ansible.builtin.blockinfile:
+    path: "{{ security_ssh_config_path }}"
+    insertbefore: BOF
+    marker: "# {mark} ANSIBLE MANAGED SSH AUTHENTICATION"
+    block: |
+      PubkeyAuthentication {{ security_ssh_pubkey_authentication }}
+      PasswordAuthentication {{ security_ssh_password_authentication }}
+      KbdInteractiveAuthentication {{ security_ssh_challenge_response_auth }}
+      PermitRootLogin {{ security_ssh_permit_root_login }}
+    backup: true
+    validate: /usr/sbin/sshd -t -f %s
+  notify: restart ssh

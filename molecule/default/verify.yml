@@ -1,0 +1,19 @@
+---
+- name: Verify the effective SSH authentication policy
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read the configuration interpreted by OpenSSH
+      ansible.builtin.command: /usr/sbin/sshd -T
+      changed_when: false
+      register: sshd_config
+
+    - name: Check that the role defaults take precedence
+      ansible.builtin.assert:
+        that:
+          - item in (sshd_config.stdout_lines | map('lower') | list)
+      loop:
+        - pubkeyauthentication yes
+        - passwordauthentication no
+        - kbdinteractiveauthentication no
+        - permitrootlogin no
