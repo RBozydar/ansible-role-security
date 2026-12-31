@@ -9,6 +9,7 @@
       PubkeyAuthentication {{ security_ssh_pubkey_authentication }}
       PasswordAuthentication {{ security_ssh_password_authentication }}
       KbdInteractiveAuthentication {{ security_ssh_challenge_response_auth }}
+      ChallengeResponseAuthentication {{ security_ssh_challenge_response_auth }}
       PermitRootLogin {{ security_ssh_permit_root_login }}
     backup: true
     validate: /usr/sbin/sshd -t -f %s

@@ -156,4 +156,5 @@ The standalone task leaves ports, user allowlists, sudoers, package
 updates and Fail2Ban alone. Set `security_ssh_permit_root_login` to
 `"prohibit-password"` on hosts that require root key login. The existing
 `security_ssh_challenge_response_auth` variable controls
-`KbdInteractiveAuthentication`.
+`KbdInteractiveAuthentication` and `ChallengeResponseAuthentication`. Older
+OpenSSH releases treat them as separate settings.

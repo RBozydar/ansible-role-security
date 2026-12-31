@@ -17,3 +17,15 @@
         - passwordauthentication no
         - kbdinteractiveauthentication no
         - permitrootlogin no
+
+    - name: Check both directives for servers that treat them separately
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        line: "{{ item }}"
+        state: present
+      check_mode: true
+      register: auth_directive
+      failed_when: auth_directive.changed
+      loop:
+        - KbdInteractiveAuthentication no
+        - ChallengeResponseAuthentication no
